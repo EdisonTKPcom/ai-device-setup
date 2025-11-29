@@ -78,11 +78,15 @@ if [[ "$SKIP_DRIVER" != "true" ]]; then
         fedora|rhel|centos|rocky|almalinux)
             echo "Installing NVIDIA drivers for Fedora/RHEL..."
             
-            # Enable RPM Fusion
-            sudo dnf install -y \
-                "https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
-                "https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm" \
-                2>/dev/null || true
+            # Enable RPM Fusion (skip if already installed)
+            if ! rpm -q rpmfusion-free-release &>/dev/null; then
+                echo "Adding RPM Fusion repositories..."
+                sudo dnf install -y \
+                    "https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
+                    "https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
+            else
+                echo "RPM Fusion repositories already configured"
+            fi
             
             # Install NVIDIA drivers
             sudo dnf install -y akmod-nvidia xorg-x11-drv-nvidia-cuda

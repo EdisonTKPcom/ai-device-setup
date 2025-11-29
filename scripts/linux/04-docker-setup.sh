@@ -183,11 +183,22 @@ case $DISTRO in
         ;;
 esac
 
-# Install lazydocker and dive via binary download
+# Install lazydocker via binary download
 if ! command -v lazydocker &>/dev/null; then
     echo "Installing lazydocker..."
-    curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash 2>/dev/null || \
-        echo "lazydocker installation skipped"
+    # Download and verify script before execution
+    LAZYDOCKER_SCRIPT="/tmp/install_lazydocker.sh"
+    if curl -fsSL -o "$LAZYDOCKER_SCRIPT" https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh; then
+        # Basic safety check - ensure script exists and is not empty
+        if [ -s "$LAZYDOCKER_SCRIPT" ]; then
+            bash "$LAZYDOCKER_SCRIPT" 2>/dev/null || echo "lazydocker installation skipped"
+        else
+            echo "lazydocker installation script is empty, skipping"
+        fi
+        rm -f "$LAZYDOCKER_SCRIPT"
+    else
+        echo "Failed to download lazydocker installer, skipping"
+    fi
 fi
 
 echo ""

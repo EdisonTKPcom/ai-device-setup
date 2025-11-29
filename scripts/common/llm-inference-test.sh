@@ -47,9 +47,18 @@ if models:
             
             START=$(python3 -c "import time; print(time.time())")
             
-            RESPONSE=$(curl -s http://localhost:11434/api/generate \
-                -d "{\"model\": \"$MODEL\", \"prompt\": \"Complete this sentence in 5 words or less: The quick brown fox\", \"stream\": false}" \
-                | python3 -c "import sys, json; print(json.load(sys.stdin).get('response', ''))")
+            # Make API call and extract response
+            API_RESPONSE=$(curl -s http://localhost:11434/api/generate \
+                -d "{\"model\": \"$MODEL\", \"prompt\": \"Complete this sentence in 5 words or less: The quick brown fox\", \"stream\": false}")
+            
+            RESPONSE=$(echo "$API_RESPONSE" | python3 -c "
+import sys, json
+try:
+    data = json.load(sys.stdin)
+    print(data.get('response', ''))
+except Exception as e:
+    print(f'Error: {e}')
+" 2>/dev/null)
             
             END=$(python3 -c "import time; print(time.time())")
             ELAPSED=$(python3 -c "print(f'{($END - $START):.2f}')")

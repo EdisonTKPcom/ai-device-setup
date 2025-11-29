@@ -104,12 +104,20 @@ else
         
         cmake --build build --config Release -j$(nproc)
         
-        # Install to local bin
+        # Install to local bin - llama.cpp output location varies by version
         mkdir -p "$HOME/.local/bin"
-        cp build/bin/llama-* "$HOME/.local/bin/" 2>/dev/null || \
-        cp build/llama-* "$HOME/.local/bin/" 2>/dev/null || true
+        if [ -d "build/bin" ]; then
+            cp build/bin/llama-* "$HOME/.local/bin/" 2>/dev/null || true
+        elif [ -d "build" ]; then
+            cp build/llama-* "$HOME/.local/bin/" 2>/dev/null || true
+        fi
         
-        echo "✅ llama.cpp installed to ~/.local/bin"
+        # Verify installation
+        if ls "$HOME/.local/bin/llama-"* &>/dev/null; then
+            echo "✅ llama.cpp installed to ~/.local/bin"
+        else
+            echo "⚠️  llama.cpp build succeeded but binaries not found in expected locations"
+        fi
         echo "Add to PATH: export PATH=\"\$HOME/.local/bin:\$PATH\""
         
         cd - >/dev/null

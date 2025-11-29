@@ -103,7 +103,16 @@ echo "=== LLM Tools ==="
 if command -v ollama &>/dev/null; then
     echo "✅ Ollama installed"
     if curl -s http://localhost:11434/api/tags &>/dev/null; then
-        MODEL_COUNT=$(curl -s http://localhost:11434/api/tags | python3 -c "import sys,json; print(len(json.load(sys.stdin).get('models',[])))" 2>/dev/null || echo 0)
+        # Get model count from Ollama API
+        TAGS_RESPONSE=$(curl -s http://localhost:11434/api/tags)
+        MODEL_COUNT=$(echo "$TAGS_RESPONSE" | python3 -c "
+import sys, json
+try:
+    data = json.load(sys.stdin)
+    print(len(data.get('models', [])))
+except:
+    print(0)
+" 2>/dev/null)
         echo "   Server running, $MODEL_COUNT models"
     else
         echo "   Server not running"
